@@ -1,0 +1,76 @@
+version: "3.7"
+networks:
+  laravel:
+  
+services:
+#  st-agent:
+#    image: sematext/agent:latest
+#    privileged: true
+#    environment:
+#      - INFRA_TOKEN=34f371d6-4d96-4af9-9eff-0d357a6155a4
+#      - SERVER_BASE_URL=https://spm-receiver.sematext.com
+#      - LOGS_RECEIVER_URL=https://logsene-receiver.sematext.com
+#      - EVENTS_RECEIVER_URL=https://event-receiver.sematext.com
+#      - COMMAND_SERVER_URL=https://command.sematext.com
+#    cap_add:
+#      - SYS_ADMIN
+#    restart: always
+#    volumes:
+#      - /:/hostfs:ro,rslave
+#      - /etc/passwd:/etc/passwd:ro
+#      - /etc/group:/etc/group:ro
+#      - /var/run/:/var/run
+#      - /sys/kernel/debug:/sys/kernel/debug
+#      - /sys:/host/sys:ro
+#      - /dev:/hostfs/dev:ro
+#      - /var/run/docker.sock:/var/run/docker.sock:ro
+  
+  mysqldb:
+    image: mysql:5.7.23
+    platform: linux/amd64
+    volumes:
+      - mysql_db_data:/var/lib/mysql
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: "P@ssw0rdboom123"
+      MYSQL_DATABASE: ""
+      MYSQL_USER: "hos10928"
+      MYSQL_PASSWORD: "P@ssw0rdboom123"
+
+  redis:
+    image: redis:latest
+    container_name: redis-container
+    ports:
+      - "6379:6379"
+
+  httpd:
+    image: nginx:stable-alpine
+    container_name: redis-web
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./public_html/:/etc/nginx/html/
+    ports:
+      - "8088:80"
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4G
+    networks:
+      - laravel
+    depends_on:
+      - php
+  php:
+    image: hurtom/php:7.2-nginx
+    container_name: redis-php
+      #command: docker-php-ext-install pdo_mysql mysqli
+    volumes:
+      - ./public_html/:/etc/nginx/html/
+    ports:
+      - "9000:9000"
+    networks:
+      - laravel
+
+volumes:
+    mysql_db_data: {}
